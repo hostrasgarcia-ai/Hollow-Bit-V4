@@ -1,0 +1,44 @@
+name: Compilar Hollow Bit V4
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm
+    steps:
+      - name: Descargar mi proyecto
+        uses: actions/checkout@v4
+
+      - name: Descargar Butano
+        uses: actions/checkout@v4
+        with:
+          repository: GValiente/butano
+          path: butano
+
+      - name: Instalar Python
+        run: |
+          apt-get update
+          apt-get install -y python3 python-is-python3 || apt-get install -y python3
+
+      - name: Preparar proyecto
+        run: |
+          mkdir -p butano/Hollow_Bit_V4
+          cp -r butano/template/. butano/Hollow_Bit_V4/
+          rm -rf butano/Hollow_Bit_V4/src butano/Hollow_Bit_V4/graphics butano/Hollow_Bit_V4/audio
+          mkdir -p butano/Hollow_Bit_V4/src butano/Hollow_Bit_V4/graphics butano/Hollow_Bit_V4/audio
+          cp main.cpp butano/Hollow_Bit_V4/src/
+          cp *.bmp *.json butano/Hollow_Bit_V4/graphics/
+          cp *.wav butano/Hollow_Bit_V4/audio/
+          sed -i 's/^ROMTITLE.*/ROMTITLE := HOLLOWBIT V4/' butano/Hollow_Bit_V4/Makefile
+
+      - name: Compilar
+        run: make -j2 -C butano/Hollow_Bit_V4
+
+      - name: Guardar el .gba
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hollow-Bit-V4
+          path: butano/Hollow_Bit_V4/*.gba
